@@ -1,4 +1,4 @@
-import { CollisionResponse, Grid, SpriteSheet, Tilemap, type CollisionWorld, type Point, type RaycastOptions, type Scene } from "@simpludify/runtime";
+import { CollisionResponse, Grid, GridRouter, SpriteSheet, Tilemap, type CollisionWorld, type Point, type RaycastOptions, type Scene } from "@simpludify/runtime";
 
 export const TILE = 32;
 export const COLS = 30;
@@ -140,7 +140,7 @@ export const trainingArena: Arena = {
 };
 export const wallCorners = trainingArena.wallCorners;
 
-const terrainRaycast = { targets: "tiles", layers: 1 } satisfies RaycastOptions;
+export const terrainRaycast = { targets: "tiles", layers: 1 } satisfies RaycastOptions;
 
 export function castTerrain(collisions: CollisionWorld, from: Point, to: Point) {
   return collisions.raycast({ from, to }, terrainRaycast);
@@ -177,56 +177,23 @@ export function hasClearance(from: Point, to: Point, padding: number, arena = tr
   return true;
 }
 
-const center = (arena: Arena, cell: number): Point => ({
-  x: (cell % arena.cols + 0.5) * TILE,
-  y: (Math.floor(cell / arena.cols) + 0.5) * TILE,
-});
-const neighbors = [[0, -1], [-1, 0], [1, 0], [0, 1]] as const;
+const routers = new WeakMap<Arena, GridRouter<number>>();
+const walkable = (tile: number) => tile !== 3;
+const center = ({ x, y }: Point): Point => ({ x: (x + 0.5) * TILE, y: (y + 0.5) * TILE });
 
 export function route(from: Point, goal: Point, arena = trainingArena): Point[] {
   if (hasClearance(from, goal, RADIUS, arena)) return [goal];
-  const { cols, rows, terrain } = arena;
-  const start = cellOf(arena, from);
-  const end = cellOf(arena, goal);
-  if (start < 0 || end < 0 || terrain.get(end % cols, Math.floor(end / cols)) === 3) return [];
-  const previous = new Int32Array(cols * rows).fill(-1);
-  const cost = new Uint16Array(cols * rows);
-  const heuristic = (x: number, y: number) => arena === trainingArena ? 0
-    : Math.abs(x - end % cols) + Math.abs(y - Math.floor(end / cols));
-  // Manhattan A* has nondecreasing integer priorities. FIFO buckets preserve
-  // a stable order for equal costs and avoid sorting the frontier on each step.
-  const buckets: number[][] = [];
-  let priority = heuristic(start % cols, Math.floor(start / cols));
-  let highest = priority;
-  buckets[priority] = [start];
-  previous[start] = start;
-  search: for (; priority <= highest; priority++) {
-    const queue = buckets[priority];
-    if (!queue) continue;
-    for (let i = 0; i < queue.length; i++) {
-      const cell = queue[i];
-      const x = cell % cols;
-      const y = Math.floor(cell / cols);
-      if (cost[cell] + heuristic(x, y) !== priority) continue;
-      if (cell === end) break search;
-      const nextCost = cost[cell] + 1;
-      for (const [dx, dy] of neighbors) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (!terrain.inBounds(nx, ny) || terrain.get(nx, ny) === 3) continue;
-        const next = ny * cols + nx;
-        if (previous[next] !== -1 && cost[next] <= nextCost) continue;
-        previous[next] = cell;
-        cost[next] = nextCost;
-        const rank = nextCost + heuristic(nx, ny);
-        (buckets[rank] ??= []).push(next);
-        highest = Math.max(highest, rank);
-      }
-    }
+  if (cellOf(arena, from) < 0 || cellOf(arena, goal) < 0) return [];
+  let router = routers.get(arena);
+  if (!router) {
+    router = new GridRouter(arena.terrain);
+    routers.set(arena, router);
   }
-  if (previous[end] === -1) return [];
-  const path = [goal];
-  for (let cell = end; cell !== start; cell = previous[cell]) path.push(center(arena, cell));
-  path.push(center(arena, start));
-  return path.reverse();
+  const start = { x: Math.floor(from.x / TILE), y: Math.floor(from.y / TILE) };
+  const end = { x: Math.floor(goal.x / TILE), y: Math.floor(goal.y / TILE) };
+  const path = router.find(start, end, {
+    algorithm: arena === trainingArena ? "bfs" : "astar",
+    walkable,
+  });
+  return path ? [center(start), ...path.steps.map(center), goal] : [];
 }

@@ -34,20 +34,11 @@ const lobbyError = get("lobby-error");
 let ready = false;
 let confirmedLineup: Lineup | undefined;
 let rendererReady = false;
-let updateCameraLayout: (() => void) | undefined;
-let paintOverlay: (() => void) | undefined;
 const game = new Game<"briefing" | "match">({
   parent: get("game"),
   resolution: { width: WIDTH, height: HEIGHT },
   aspect: Aspect.Adaptive,
-  frames: {
-    request: (step) => requestAnimationFrame((time) => {
-      updateCameraLayout?.();
-      step(time);
-      paintOverlay?.();
-    }),
-    cancel: (id) => cancelAnimationFrame(id),
-  },
+  renderMode: "on-demand",
   camera: new Camera(),
   fixedStep: { step: STEP, maxSteps: 6, maxFrameDelta: 0.1 },
   tokens: { background: "#080f18" },
@@ -223,30 +214,32 @@ game.scene("match", (context) => {
     preparationTitle.focus({ preventScroll: true });
     app.dataset.map = arena.id;
     get("terrain-state").hidden = !arena.lanes.length;
-    updateCameraLayout = () => {
-      const nextWidth = game.element.clientWidth;
-      const nextHeight = game.element.clientHeight;
-      if (nextWidth <= 0 || nextHeight <= 0 || (width === nextWidth && height === nextHeight)) return;
-      width = nextWidth;
-      height = nextHeight;
-      const viewport = matchViewport(width, height);
-      track = followCamera(game.camera, viewport, player.profile.vision, arena);
-      track(focus);
-      game.setViewport(viewport);
-    };
-    paintOverlay = () => {
-      fog.paint();
-      labels();
-      minimap.paint();
-      skillHud.paint(input.preview(), intro.phase === "combat" && !finished, app.dataset.inputMode as InputMode, settings);
-      input.paint(get("deploy-state").dataset.ready === "true");
-      if (finished || intro.phase !== "combat") touchView.layer.hidden = true;
-    };
     fog.mount();
     skillHud.mount();
     minimap.mount();
     roster.mount();
     roster.paint();
+  });
+  context.onBeforeRender(() => {
+    const nextWidth = game.element.clientWidth;
+    const nextHeight = game.element.clientHeight;
+    if (nextWidth <= 0 || nextHeight <= 0 || (width === nextWidth && height === nextHeight)) return;
+    width = nextWidth;
+    height = nextHeight;
+    const viewport = matchViewport(width, height);
+    track = followCamera(game.camera, viewport, player.profile.vision, arena);
+    track(focus);
+    game.setViewport(viewport);
+  });
+  context.onBeforeRender(() => {
+    skillHud.paint(input.preview(), intro.phase === "combat" && !finished, app.dataset.inputMode as InputMode, settings);
+    input.paint(get("deploy-state").dataset.ready === "true");
+    if (finished || intro.phase !== "combat") touchView.layer.hidden = true;
+  });
+  context.onAfterRender(() => {
+    fog.paint();
+    labels();
+    minimap.paint();
   });
   context.onDispose(() => {
     feed.dispose();
@@ -260,8 +253,6 @@ game.scene("match", (context) => {
       currentInput = undefined;
       preparation = undefined;
       preparationView.hidden = true;
-      updateCameraLayout = undefined;
-      paintOverlay = undefined;
     }
   });
 
@@ -370,8 +361,6 @@ async function startMatch(next: MatchSeries) {
   showScreen(screens, "battle");
   try {
     await game.changeScene("match");
-    updateCameraLayout?.();
-    paintOverlay?.();
   } catch (error) {
     await releaseBattle().catch(console.error);
     series = undefined;
@@ -535,8 +524,6 @@ for (const id of ["open-settings", "title-settings"]) get(id).addEventListener("
 dialog.addEventListener("close", resumeBattle, { signal: life.signal });
 function dispose() {
   life.abort();
-  updateCameraLayout = undefined;
-  paintOverlay = undefined;
   game.dispose();
   get("map-labels").replaceChildren();
   touchView.layer.hidden = true;

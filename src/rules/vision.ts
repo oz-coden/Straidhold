@@ -1,5 +1,5 @@
-import type { CollisionWorld, Point } from "@simpludify/runtime";
-import { bushAt, castTerrain, distance, trainingArena, type Arena, type Team } from "./arena.ts";
+import { visibilityPolygon, type CollisionWorld, type Point } from "@simpludify/runtime";
+import { bushAt, castTerrain, distance, terrainRaycast, trainingArena, type Arena, type Team } from "./arena.ts";
 
 export interface VisionUnit {
   readonly team: Team;
@@ -23,25 +23,9 @@ export function seesUnit(collisions: CollisionWorld, arena: Arena, tick: number,
   return seesPoint(collisions, observer, target.position);
 }
 
-const TAU = 2 * Math.PI;
-const circleAngles = Array.from({ length: 96 }, (_, i) => i * TAU / 96 - Math.PI);
-const cornerOffset = 0.0001;
-
 /** Approximate the circular arc while explicitly tracing both sides of each wall corner. */
 export function sightOutline(collisions: CollisionWorld, origin: Point, radius: number, arena = trainingArena): readonly Point[] {
-  const angles = [...circleAngles];
-  for (const corner of arena.wallCorners) {
-    const dx = corner.x - origin.x;
-    const dy = corner.y - origin.y;
-    if (dx * dx + dy * dy > radius * radius) continue;
-    const angle = Math.atan2(dy, dx);
-    angles.push(angle - cornerOffset, angle, angle + cornerOffset);
-  }
-  angles.sort((a, b) => a - b);
-  return angles.map((angle) => {
-    const to = { x: origin.x + Math.cos(angle) * radius, y: origin.y + Math.sin(angle) * radius };
-    return castTerrain(collisions, origin, to)?.point ?? to;
-  });
+  return visibilityPolygon(collisions, origin, radius, { corners: arena.wallCorners, raycast: terrainRaycast });
 }
 
 interface Source<T> {

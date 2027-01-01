@@ -1,4 +1,4 @@
-import { Grid, type Point } from "@simpludify/runtime";
+import { findRoute, Grid, type Point } from "@simpludify/runtime";
 import { border, distance, laneDistance, TEAMS, TILE, tileContains, trainingArena, wallGeometry, type Arena, type Lane, type TileRect } from "./arena.ts";
 
 type Coordinate = readonly [x: number, y: number];
@@ -62,15 +62,13 @@ function defineMap(layout: MapLayout): Arena {
   // All regular orders start at the team's HQ and follow a shortest graph
   // route to the assigned objective. The lanes remain traversable when cut.
   function plans(team: "blue" | "red") {
-    const paths = new Map<string, readonly string[]>([[team, []]]);
-    const queue: string[] = [team];
-    for (const node of queue) for (const { from, to } of lanes) {
-      const next = from === node ? to : to === node ? from : undefined;
-      if (!next || paths.has(next)) continue;
-      paths.set(next, [...paths.get(node)!, next]);
-      queue.push(next);
+    function* adjacent(node: string) {
+      for (const { from, to } of lanes) {
+        if (from === node) yield to;
+        else if (to === node) yield from;
+      }
     }
-    return layout.objectives.map((id) => paths.get(id)!);
+    return layout.objectives.map((id) => findRoute<string>(team, id, { neighbors: adjacent })!.steps);
   }
 
   const spawnAt = (team: "blue" | "red") => Array.from({ length: 5 }, (_, slot) => ({

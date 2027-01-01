@@ -4,7 +4,7 @@ import {
   Actor, Collider, CollisionBody, CollisionResponse, CollisionShape, CollisionWorld,
   Component, defineComponent, Motion, Transform,
   type ComponentType, type Point, type Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { distance, placeArena, RADIUS, spawn, TEAMS, toward, trainingArena, type Arena, type Team } from "./arena.ts";
 import { IDLE, validate, ZERO, type Command } from "./command.ts";
 import { seesUnit } from "./vision.ts";

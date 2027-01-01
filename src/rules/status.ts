@@ -1,4 +1,4 @@
-import type { Point } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 import { distance, type Team } from "./arena.ts";
 
 export type Modifier = "outgoingDamage" | "damageReduction" | "movementSlow" | "buffPower" | "debuffPower";

@@ -1,4 +1,4 @@
-import { CollisionResponse, Grid, SpriteSheet, Tilemap, type CollisionWorld, type Point, type RaycastOptions, type Scene } from "@simpludify/core";
+import { CollisionResponse, Grid, SpriteSheet, Tilemap, type CollisionWorld, type Point, type RaycastOptions, type Scene } from "@simpludify/runtime";
 
 export const TILE = 32;
 export const COLS = 30;

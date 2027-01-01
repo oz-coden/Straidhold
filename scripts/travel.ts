@@ -1,4 +1,4 @@
-import type { Point } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 import { distance, hasClearance, RADIUS, route, TILE, type Arena, type Team } from "../src/rules/arena.ts";
 import { recruit, STEP } from "../src/rules/battle.ts";
 import { Supply } from "../src/rules/supply.ts";

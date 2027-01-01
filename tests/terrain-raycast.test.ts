@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Actor, Collider, CollisionResponse, CollisionWorld, Scene, Transform } from "@simpludify/core";
+import { Actor, Collider, CollisionResponse, CollisionWorld, Scene, Transform } from "@simpludify/runtime";
 import { castTerrain, hasClearance, placeArena, RADIUS } from "../src/rules/arena.ts";
 import { sightOutline } from "../src/rules/vision.ts";
 

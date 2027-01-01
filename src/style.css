@@ -98,7 +98,7 @@ button:disabled { opacity: .6; cursor: wait; }
   --streak-side-space: max(8.5rem, calc(clamp(118px, 18vw, 248px) + 12px));
   position: relative; overflow: hidden; background: #080f18; border: 1px solid var(--edge); border-radius: 7px; }
 #game, #map-labels, #touch-controls, .overlay { position: absolute; inset: 0; }
-#game > div { min-height: 0 !important; }
+#game { --s-min-height: 0; }
 #game canvas { display: block; touch-action: none; }
 #map-labels, #touch-controls { pointer-events: none; }
 .map-label {

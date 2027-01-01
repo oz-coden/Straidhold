@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine, type Point } from "@simpludify/core";
+import { Engine } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 import { TILE, type Arena } from "../src/rules/arena.ts";
 import { createAI } from "../src/rules/ai.ts";
 import { chooseSkill } from "../src/rules/ai-skills.ts";

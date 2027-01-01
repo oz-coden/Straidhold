@@ -1,4 +1,4 @@
-import type { Point } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 
 export type SkillOrder =
   | { readonly kind: "self" }

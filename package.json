@@ -20,8 +20,9 @@
   },
   "homepage": "https://github.com/oz-coden/Straidhold#readme",
   "dependencies": {
-    "@simpludify/core": "0.3.0",
-    "@simpludify/web": "0.3.0"
+    "@simpludify/core": "0.11.1",
+    "@simpludify/runtime": "0.2.1",
+    "@simpludify/web": "0.11.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

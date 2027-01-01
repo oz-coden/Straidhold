@@ -1,4 +1,4 @@
-import { Grid, type Point } from "@simpludify/core";
+import { Grid, type Point } from "@simpludify/runtime";
 import { border, distance, laneDistance, TEAMS, TILE, tileContains, trainingArena, wallGeometry, type Arena, type Lane, type TileRect } from "./arena.ts";
 
 type Coordinate = readonly [x: number, y: number];

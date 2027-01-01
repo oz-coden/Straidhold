@@ -1,4 +1,4 @@
-import type { Point } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 import { cellOf, laneDistance, laneFraction, TEAMS, TILE, type Arena, type Team } from "./arena.ts";
 
 const MAX_BOOST = 0.28;

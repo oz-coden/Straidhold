@@ -1,5 +1,5 @@
 import { chooseSkill } from "./ai-skills.ts";
-import type { Point } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 import { hasClearance, distance, RADIUS, route, toward, type Team } from "./arena.ts";
 import { canSee, SITE_RADIUS, type Battle, type Fighter, type Site } from "./battle.ts";
 import { IDLE, ZERO, type Command } from "./command.ts";

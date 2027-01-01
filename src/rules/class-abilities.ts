@@ -1,4 +1,4 @@
-import type { Point } from "@simpludify/core";
+import type { Point } from "@simpludify/runtime";
 import { castTerrain, distance, hasClearance, type Team } from "./arena.ts";
 import type { Battle, Fighter } from "./battle.ts";
 import { CLASSES } from "./classes.ts";

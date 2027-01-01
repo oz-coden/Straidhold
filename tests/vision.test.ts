@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CollisionWorld, Engine, Scene } from "@simpludify/core";
+import { Engine, Scene } from "@simpludify/core";
+import { CollisionWorld } from "@simpludify/runtime";
 import { placeArena } from "../src/rules/arena.ts";
 import { Battle, recruit, selectTarget, STEP } from "../src/rules/battle.ts";
 import { IDLE } from "../src/rules/command.ts";

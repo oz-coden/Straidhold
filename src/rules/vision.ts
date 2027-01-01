@@ -1,4 +1,4 @@
-import type { CollisionWorld, Point } from "@simpludify/core";
+import type { CollisionWorld, Point } from "@simpludify/runtime";
 import { bushAt, castTerrain, distance, trainingArena, type Arena, type Team } from "./arena.ts";
 
 export interface VisionUnit {
